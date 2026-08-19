@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Поиск автотехники под лизинг</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.2em;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .subtitle {
+            font-size: 0.95em;
+            opacity: 0.95;
+        }
+
+        /* ФИЛЬТРЫ */
+        .filters {
+            background: white;
+            border-radius: 12px;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border: 2px solid #e0e8ff;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            color: #333;
+            transition: all 0.2s ease;
+            font-size: 0.95em;
+        }
+
+        .filter-btn:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .filter-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        /* ОСНОВНЫЕ БЛОКИ */
+        .main-blocks-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+
+        .main-block {
+            background: white;
+            border-radius: 12px;
+            padding: 18px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .main-block h2 {
+            font-size: 1.4em;
+            margin-bottom: 15px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .main-block h2 .emoji {
+            font-size: 1.3em;
+        }
+
+        .companies-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .company-item {
+            display: flex;
+            gap: 8px;
+            align-items: flex-start;
+        }
+
+        .company-number {
+            min-width: 24px;
+            font-weight: 700;
+            color: #667eea;
+            font-size: 0.9em;
+            padding-top: 2px;
+        }
+
+        .company-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .company-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+            font-size: 0.95em;
+            line-height: 1.2;
+        }
+
+        .company-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .company-links a {
+            display: inline-block;
+            padding: 4px 8px;
+            background: #f0f4ff;
+            color: #667eea;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 0.8em;
+            border: 1px solid #e0e8ff;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+            line-height: 1.2;
+        }
+
+        .company-links a:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+            transform: translateY(-1px);
+        }
+
+        /* ЛОКАЛЬНЫЕ ИСТОЧНИКИ */
+        .local-sources {
+            background: white;
+            border-radius: 12px;
+            padding: 18px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            grid-column: 1 / -1;
+        }
+
+        .local-sources h2 {
+            font-size: 1.4em;
+            margin-bottom: 15px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .local-sources h2 .emoji {
+            font-size: 1.3em;
+        }
+
+        .local-content {
+            color: #666;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+
+        .local-content p {
+            margin-bottom: 8px;
+        }
+
+        .local-content strong {
+            color: #333;
+        }
+
+        /* СКРОЛЛБАР СТИЛЬ */
+        .main-block::-webkit-scrollbar,
+        .companies-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .main-block::-webkit-scrollbar-track,
+        .companies-list::-webkit-scrollbar-track {
+            background: #f0f4ff;
+            border-radius: 10px;
+        }
+
+        .main-block::-webkit-scrollbar-thumb,
+        .companies-list::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+
+        .main-block::-webkit-scrollbar-thumb:hover,
+        .companies-list::-webkit-scrollbar-thumb:hover {
+            background: #764ba2;
+        }
+
+        .stats {
+            color: white;
+            text-align: center;
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 15px;
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            padding: 10px;
+            opacity: 0.85;
+            font-size: 0.85em;
+        }
+
+        @media (max-width: 1400px) {
+            .main-blocks-grid {
+                grid-template-columns: 1fr 1fr;
+                height: auto;
+            }
+
+            .local-sources {
+                grid-column: 1 / -1;
+            }
+
+            .main-block {
+                max-height: 500px;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .container {
+                max-width: 95%;
+            }
+
+            .main-blocks-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .filter-btn {
+                padding: 7px 14px;
+                font-size: 0.9em;
+            }
+
+            .company-links a {
+                font-size: 0.85em;
+                padding: 5px 10px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            h1 {
+                font-size: 1.5em;
+                margin-bottom: 3px;
+            }
+
+            .subtitle {
+                font-size: 0.9em;
+            }
+
+            .filters {
+                padding: 10px 15px;
+                margin-bottom: 15px;
+                gap: 8px;
+            }
+
+            .filter-btn {
+                padding: 6px 12px;
+                border: 1.5px solid #e0e8ff;
+                font-size: 0.85em;
+                flex: 1 1 auto;
+                min-width: 60px;
+            }
+
+            .main-blocks-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+                margin-bottom: 15px;
+            }
+
+            .main-block {
+                padding: 12px;
+                border-radius: 10px;
+                max-height: none;
+            }
+
+            .main-block h2 {
+                font-size: 1.2em;
+                margin-bottom: 12px;
+                padding-bottom: 8px;
+            }
+
+            .company-item {
+                gap: 6px;
+            }
+
+            .company-number {
+                min-width: 20px;
+                font-size: 0.85em;
+            }
+
+            .company-name {
+                font-size: 0.9em;
+                margin-bottom: 3px;
+            }
+
+            .company-links {
+                gap: 4px;
+            }
+
+            .company-links a {
+                font-size: 0.75em;
+                padding: 4px 8px;
+                border: 1px solid #e0e8ff;
+            }
+
+            .local-sources {
+                padding: 12px;
+                margin-bottom: 15px;
+            }
+
+            .local-sources h2 {
+                font-size: 1.2em;
+                margin-bottom: 10px;
+            }
+
+            .local-content {
+                font-size: 0.9em;
+            }
+
+            .stats {
+                font-size: 0.85em;
+                margin-bottom: 10px;
+            }
+
+            .footer {
+                font-size: 0.75em;
+                padding: 8px;
+            }
+
+            header {
+                margin-bottom: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 8px;
+            }
+
+            h1 {
+                font-size: 1.3em;
+            }
+
+            .filters {
+                padding: 8px 10px;
+                margin-bottom: 12px;
+            }
+
+            .filter-btn {
+                padding: 5px 10px;
+                font-size: 0.8em;
+                min-width: 50px;
+            }
+
+            .main-block {
+                padding: 10px;
+            }
+
+            .main-block h2 {
+                font-size: 1.1em;
+            }
+
+            .company-links a {
+                font-size: 0.7em;
+                padding: 3px 6px;
+            }
+
+            .stats {
+                font-size: 0.8em;
+            }
+
+            .footer {
+                font-size: 0.7em;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .company-links a.hidden {
+            display: none !important;
+        }
+
+        .company-item.hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚗 Поиск автотехники под лизинг</h1>
+            <p class="subtitle">Полный каталог источников</p>
+        </header>
+
+        <div class="stats">
+            📊 ЛК: 14 | Поставщиков: 11 | Маркетплейсов: 5
+        </div>
+
+        <!-- ФИЛЬТРЫ -->
+        <div class="filters">
+            <button class="filter-btn active" data-filter="all">Все</button>
+            <button class="filter-btn" data-filter="lk">ЛК</button>
+            <button class="filter-btn" data-filter="suppliers">Поставщики</button>
+            <button class="filter-btn" data-filter="marketplaces">Маркетплейсы</button>
+            <button class="filter-btn" data-filter="sites">Сайты</button>
+            <button class="filter-btn" data-filter="avito">Avito</button>
+            <button class="filter-btn" data-filter="auto">Auto</button>
+            <button class="filter-btn" data-filter="drom">Drom</button>
+        </div>
+
+        <!-- ОСНОВНЫЕ БЛОКИ -->
+        <div class="main-blocks-grid">
+            <!-- БЛОК 1: ЛИЗИНГОВЫЕ КОМПАНИИ -->
+            <div class="main-block" data-category="lk">
+                <h2><span class="emoji">🏦</span> ЛК</h2>
+                <div class="companies-list">
+                    <div class="company-item">
+                        <div class="company-number">1.</div>
+                        <div class="company-content">
+                            <div class="company-name">АСKЕТ-АВТО (СТОУН-XXI)</div>
+                            <div class="company-links">
+                                <a href="https://www.asket-auto.ru/catalog/" target="_blank">Сайт</a>
+                                <a href="https://www.avito.ru/brands/1eb30a97e5432a0b0554b648b7269613" target="_blank">Avito</a>
+                                <a href="https://auto.drom.ru/dealer83944/" target="_blank">Drom</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="company-item">
+                        <div class="company-number">2.</div>
+                        <div class="company-content">
+                            <div class="company-name">ЕВРОПЛАН</div>
+                            <div class="company-links">
+                                <a href="https://europlan.ru/auto/sale/cars" target="_blank">Сайт</a>
+                                <a href="https://www.avito.ru/brands/i126106879" target="_blank">Avito</a>
+                                <a href="https://www.avito.ru/brands/ce2d42809e5cd9f535a0ce0edb19e56c" target="_blank">Avito 2</a>
+                                <a href="https://auto.drom.ru/dealer83944/" target="_blank">Drom</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="company-item">
+                        <div class="company-number">3.</div>
+                        <div class="company-content">
+                            <div class="company-name">ВТБ ЛИЗИНГ</div>
+                            <div class="company-links">
+                                <a href="https://www.vtb-leasing.ru/market/" target="_blank">Сайт</a>
+                                <a href="https://www.avito.ru/brands/vtb-leasing" target="_blank">Avito</a>
+                                <a href="https://www.avito.ru/brands/vtblauto" target="_blank">Avito 2</a>
+                                <a href="https://auto.drom.ru/dealer344565/" target="_blank">Drom</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="company-item">
+                        <div class="company-number">4.</div>
+                        <div class="company-content">
+                            <div class="company-name">CARCADE</div>
+                            <div class="company-links">
+                                <a href="https://www.carcade.com/avto_s_probegom" target="_blank">Сайт</a>
+                                <a href="https://www.avito.ru/brands/i52793947" target="_blank">Avito</a>
+                                <a href="https://auto.drom.ru/dealer310392/" target="_blank">Drom</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="company-item">
+                        <div class="company-number">5.</div>
+                        <div class="company-content">
+                            <div class="company-name">СБЕР ЛИЗИНГ</div>
+                            <div class="company-links">
+                                <a href="https://www.sberleasing.ru/realizaciya-imushestva/" target="_blank">Сайт</a>
+                                <a href="https://www.avito.ru/brands/sberleasing" target="_blank">Avito</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="company-item">
+                        <div class="company-number">6.</div>
+                        <div class="company-content">
+                            <div class="company-name">ИНТЕРЛИЗИНГ</div>
+                            <div class="company-links">
+                                <a href="https://www.ileasing.ru/bu_tehnika/" target="_blank">Сайт</a>
+                                <a href="https://www.avito.ru/brands/ileasing" target="_blank">Avito</a>
+                                <a href="https://auto.ru/diler/cars/used/interlizing_arhangelsk/" target="_blank">Auto.ru</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="company-item">
+                        <div class="company-number">7.</div>
+                        <div class="company-content">
+                            <div class="company-name">АЛЬФА-ЛИЗИНГ</div>
+                            <div class="company-links">
+                                <a href="https://alfaleasing.ru/rasprodazha-avto-s-probegom/" target="_blank">Сайт</a>
+                                <a href="https://www.avito.ru/brands/i131052260" target="_blank">Avito</a>
+                                <a href="https://www.avito.ru/brands/alfaleasingtrucks/all" target="_blank">Avito Trucks</a>
+                                <a href="https://auto.ru/diler/cars/used/alfa_lizing_krasnodar/" target="_blank">Auto.ru</a>
+                                <a href="https://auto.drom.ru/alfaleasing/" target="_blank">Drom</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="company-item">
+                        <div class="company-number">8.</div>
+                        <div class="company-content">
+                            <div class="company-name">ФИНСМАРТ</div>
+                            <div class="company-links">
+                                <a href="https://finsmart.ru/catalog/sale/" target="_blank">Сайт</a>
+                                <a href="https://www.avito.ru/brands/d93c27c65e27155058ae4ebb78be9e45" target="_blank">Avito</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="company-item">
+                        <div class="company-number">9.</div>
+                        <div class="company-content">
+                            <div class="company-name">СОБИ-ЛИЗИНГ</div>
+                            <div class="company-links">
+                                <a href="https://www.avito.ru/brands/i174371555" target="_blank">Avito</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="company-item">
+                        <div class="company-number">10.</div>
+                        <div class="company-content">
+                            <div class="company-name">СОВКОМБАНК ЛИЗИНГ</div>
+                            <div class="company-links">
+                                <a href="https://sovcombank-leasing.ru/market/used-cars" target="_blank">Сайт</a>
+                                <a href="https://www.avito.ru/brands/i194762258" target="_blank">Avito</a>
+                                <a href="https://auto.ru/diler/cars/used/sovkombank_arhangelsk/" target="_blank">Auto.ru</a>
+                                <a href="https://auto.drom.ru/covkombank/" target="_blank">Drom</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="company-item">
+                        <div class="company-number">11.</div>
+                        <div class="company-content">
+                            <div class="company-name">РЕСО ЛИЗИНГ</div>
+                            <div class="company-links">
+                                <a href="https://resoleasing.com/sale" target="_blank">Сайт</a>
+                                <a href="https://www.avito.ru/brands/resolesing" target="_blank">Avito</a>
+                                <a href="https://auto.drom.ru/reso_leasing/" target="_blank">Drom</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="company-item">
+                        <div class="company-number">12.</div>
+                        <div class="company-content">
+                            <div class="company-name">ФЛИТ ЛИЗИНГ</div>
+                            <div class="company-links">
+                                <a href="https://fleetautolease.ru/auto/legkovye/" target="_blank">Сайт</a>
+                                <a href="https://www.avito.ru/brands/74bb05ab5364f4f3a08778dd83cb14d5" target="_blank">Avito</a>
+                                <a href="https://www.avito.ru/brands/i350376575/all/gruzoviki_i_spetstehnika" target="_blank">Avito Грузовики</a>
+                                <a href="https://auto.drom.ru/dealer342451/" target="_blank">Drom</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="company-item">
+                        <div class="company-number">13.</div>
+                        <div class="company-content">
+                            <div class="company-name">ГАЗПРОМБАНК АВТОЛИЗИНГ</div>
+                            <div class="company-links">
+                                <a href="https://autogpbl.ru/avtomobili-i-tekhnika-s-probegom/" target="_blank">Сайт</a>
+                                <a href="https://www.avito.ru/brands/i170547328" target="_blank">Avito</a>
+                                <a href="https://auto.ru/diler/cars/used/gazprombank_avtolizing_moskva/" target="_blank">Auto.ru</a>
+                                <a href="https://auto.drom.ru/gazprom/" target="_blank">Drom</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="company-item">
+                        <div class="company-number">14.</div>
+                        <div class="company-content">
+                            <div class="company-name">РЕАЛИСТ БАНК</div>
+                            <div class="company-links">
+                                <a href="https://www.avito.ru/brands/realistbank" target="_blank">Avito</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- БЛОК 2: ПОСТАВЩИКИ -->
+            <div class="main-block" data-category="suppliers">
+                <h2><span class="emoji">📋</span> Поставщики</h2>
+                <div class="companies-list">
+                    <div class="company-item">
+                        <div class="company-number">1.</div>
+                        <div class="company-content">
+                            <div class="company-name">КФЛ</div>
+                            <div class="company-links">
+                                <a href="https://www.avito.ru/brands/10d3d50811dbfebdf2fd7f7e6bd6fa41/items/all?sellerId=5fd83ee54b5d25d611a4a83b41216bf5" target="_blank">Avito</a>
+                                <a href="https://specavto.ru/trade/product/gorodskoy_avtobus_paz_320435_04_1637460837/" target="_blank">СпецАвто</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="company-item">
+                        <div class="company-number">2.</div>
+                        <div class="company-content">
+                            <div class="company-name">СПЕЦАВТО</div>
+                            <div class="company-links">
+                                <a href="https://specavto.ru/" target="_blank">Сайт</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="company-item">
+                        <div class="company-number">3.</div>
+                        <div class="company-content">
+                            <div class="company-name">ТТМ ЦЕНТР</div>
+                            <div class="company-links">
+                                <a href="https://ttmauto-rzn.ru" target="_blank">Сайт</a>
+                                <a href="https://auto.ru/diler/lcv/new/ttm_centr/" target="_blank">Auto.ru</a>
+                                <a href="https://auto.drom.ru/dealer314275/" target="_blank">Drom</a>
+                                <a href="https://auto.drom.ru/spec/ttm-tsentr/" target="_blank">Drom 2</a>
+                                <a href="https://auto.drom.ru/ttmcentrrostov/" target="_blank">Drom Ростов</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="company-item">
+                        <div class="company-number">4.</div>
+                        <div class="company-content">
+                            <div class="company-name">ТЕХО ЛИЗИНГ</div>
+                            <div class="company-links">
+                                <a href="https://tehnoleasing.ru/store/" target="_blank">Сайт</a>
+                                <a href="https://www.avito.ru/brands/i51142803" target="_blank">Avito</a>
+                                <a href="https://auto.ru/diler/trailer/all/tehno_lizing_moskva/" target="_blank">Auto.ru</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="company-item">
+                        <div class="company-number">5.</div>
+                        <div class="company-content">
+                            <div class="company-name">ЛУИДОР ЭКСПЕРТ</div>
+                            <div class="company-links">
+                                <a href="https://luidor-expert.ru/cars" target="_blank">Сайт</a>
+                                <a href="https://www.avito.ru/brands/luidor-expert" target="_blank">Avito</a>
+                                <a href="https://auto.ru/diler/cars/new/luidor_avto_nizhniy_novgorod" target="_blank">Auto.ru</a>
+                                <a href="https://auto.drom.ru/luidorexpertnnovgorod/" target="_blank">Drom</a>
+                                <a href="https://auto.drom.ru/luidor-expert/" target="_blank">Drom 2</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="company-item">
+                        <div class="company-number">6.</div>
+                        <div class="company-content">
+                            <div class="company-name">TECHLOT</div>
+                            <div class="company-links">
+                                <a href="https://www.avito.ru/brands/647ef64b4c095c3cda34ddde54849dd3" target="_blank">Avito</a>
+                                <a href="https://techlot.ru/" target="_blank">Сайт</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="company-item">
+                        <div class="company-number">7.</div>
+                        <div class="company-content">
+                            <div class="company-name">АЛЬФА ТРАК</div>
+                            <div class="company-links">
+                                <a href="https://www.avito.ru/brands/alphatruck" target="_blank">Avito</a>
+                                <a href="https://auto.ru/diler/trailer/alfa_trak_krasnogorsk/" target="_blank">Auto.ru</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="company-item">
+                        <div class="company-number">8.</div>
+                        <div class="company-content">
+                            <div class="company-name">БОРН ТРАК</div>
+                            <div class="company-links">
+                                <a href="https://www.avito.ru/brands/born-truck" target="_blank">Avito</a>
+                                <a href="https://www.born-truck.ru/catalog/" target="_blank">Сайт</a>
+                                <a href="https://auto.ru/diler/artic/all/borntrakservis/" target="_blank">Auto.ru</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="company-item">
+                        <div class="company-number">9.</div>
+                        <div class="company-content">
+                            <div class="company-name">ЛУИДОР-АВТО</div>
+                            <div class="company-links">
+                                <a href="https://auto.ru/diler/cars/new/luidor_avto_nizhniy_novgorod/" target="_blank">Auto.ru</a>
+                                <a href="https://luidor-expert.ru/cars" target="_blank">Сайт</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="company-item">
+                        <div class="company-number">10.</div>
+                        <div class="company-content">
+                            <div class="company-name">РУСБИЗНЕСАВТО</div>
+                            <div class="company-links">
+                                <a href="https://www.rbauto.ru/catalog/" target="_blank">Сайт</a>
+                                <a href="https://rba-plus.ru/" target="_blank">Сайт 2</a>
+                                <a href="https://www.avito.ru/brands/rbauto" target="_blank">Avito</a>
+                                <a href="https://auto.drom.ru/dealer316809/" target="_blank">Drom</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- БЛОК 3: МАРКЕТПЛЕЙСЫ -->
+            <div class="main-block" data-category="marketplaces">
+                <h2><span class="emoji">🛒</span> Маркетплейсы</h2>
+                <div class="companies-list">
+                    <div class="company-item">
+                        <div class="company-number">1.</div>
+                        <div class="company-content">
+                            <div class="company-name">Авито</div>
+                            <div class="company-links">
+                                <a href="https://www.avito.ru" target="_blank">Сайт</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="company-item">
+                        <div class="company-number">2.</div>
+                        <div class="company-content">
+                            <div class="company-name">Auto.ru</div>
+                            <div class="company-links">
+                                <a href="https://auto.ru" target="_blank">Сайт</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="company-item">
+                        <div class="company-number">3.</div>
+                        <div class="company-content">
+                            <div class="company-name">Auto.drom.ru</div>
+                            <div class="company-links">
+                                <a href="https://auto.drom.ru/" target="_blank">Сайт</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="company-item">
+                        <div class="company-number">4.</div>
+                        <div class="company-content">
+                            <div class="company-name">Экскаватор</div>
+                            <div class="company-links">
+                                <a href="https://exkavator.ru" target="_blank">Сайт</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="company-item">
+                        <div class="company-number">5.</div>
+                        <div class="company-content">
+                            <div class="company-name">Autosale</div>
+                            <div class="company-links">
+                                <a href="https://autosale.ru" target="_blank">Сайт</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ЛОКАЛЬНЫЕ ИСТОЧНИКИ -->
+        <div class="local-sources">
+            <h2><span class="emoji">📊</span> Локальные источники</h2>
+            <div class="local-content">
+                <p><strong>Excel-файлы</strong> от лизинговых компаний (обновляются вручную в папке проекта)</p>
+                <p>Используются как основной источник данных для системы поиска и фильтрации</p>
+            </div>
+        </div>
+
+        <div class="footer">
+            💡 Всего источников: 50+ | ЛК: 14 | Поставщиков: 11 | Маркетплейсов: 5 | Обновлено: 2026-08-19
+        </div>
+    </div>
+
+    <script>
+        // Функция для определения платформы по URL
+        function getPlatform(href, text) {
+            const lowerHref = href.toLowerCase();
+
+            if (lowerHref.includes('avito.ru')) return 'avito';
+            if (lowerHref.includes('drom.ru')) return 'drom';
+            // auto.ru - точное совпадение домена, не rbauto.ru или другие
+            if (lowerHref.match(/^https?:\/\/(www\.)?auto\.ru/)) return 'auto';
+            return 'website';
+        }
+
+        // Фильтрация
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                const filter = btn.dataset.filter;
+                const blocks = document.querySelectorAll('.main-block');
+                const localSources = document.querySelector('.local-sources');
+
+                if (filter === 'all') {
+                    // Показываем все блоки и все ссылки
+                    blocks.forEach(block => {
+                        block.classList.remove('hidden');
+                        block.querySelectorAll('.company-links a').forEach(link => {
+                            link.classList.remove('hidden');
+                        });
+                        block.querySelectorAll('.company-item').forEach(item => {
+                            item.classList.remove('hidden');
+                        });
+                    });
+                    localSources.classList.remove('hidden');
+                } else if (['avito', 'auto', 'drom', 'sites'].includes(filter)) {
+                    // Фильтр по платформе или сайтам - показываем только компании с ссылками на эту платформу
+                    blocks.forEach(block => {
+                        let hasVisibleItems = false;
+                        block.querySelectorAll('.company-item').forEach(item => {
+                            let hasLink = false;
+                            const links = item.querySelectorAll('.company-links a');
+
+                            links.forEach(link => {
+                                const href = link.getAttribute('href');
+                                const text = link.textContent;
+                                const platform = getPlatform(href, text);
+
+                                if (filter === 'sites' && platform === 'website') {
+                                    link.classList.remove('hidden');
+                                    hasLink = true;
+                                } else if (['avito', 'auto', 'drom'].includes(filter) && platform === filter) {
+                                    link.classList.remove('hidden');
+                                    hasLink = true;
+                                } else {
+                                    link.classList.add('hidden');
+                                }
+                            });
+
+                            if (hasLink) {
+                                item.classList.remove('hidden');
+                                hasVisibleItems = true;
+                            } else {
+                                item.classList.add('hidden');
+                            }
+                        });
+
+                        if (hasVisibleItems) {
+                            block.classList.remove('hidden');
+                        } else {
+                            block.classList.add('hidden');
+                        }
+                    });
+                    localSources.classList.add('hidden');
+                } else {
+                    // Фильтр по категории (ЛК, Поставщики, Маркетплейсы)
+                    blocks.forEach(block => {
+                        block.querySelectorAll('.company-links a').forEach(link => {
+                            link.classList.remove('hidden');
+                        });
+                        block.querySelectorAll('.company-item').forEach(item => {
+                            item.classList.remove('hidden');
+                        });
+
+                        const category = block.dataset.category;
+                        if (category && category.includes(filter)) {
+                            block.classList.remove('hidden');
+                        } else {
+                            block.classList.add('hidden');
+                        }
+                    });
+                    localSources.classList.add('hidden');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
